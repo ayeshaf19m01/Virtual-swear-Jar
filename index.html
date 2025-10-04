@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Swear Jar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #7ed0f1 0%, #bee5ea 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px; /* Increased from 800px to 1000px */
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0479ee 0%, #67c2e0 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+        }
+
+        .jar-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .jar {
+            width: 200px;
+            height: 300px;
+            background: linear-gradient(135deg, #e6f7ff 0%, #b3e0ff 100%);
+            border-radius: 100px 100px 20px 20px;
+            margin: 0 auto 30px;
+            position: relative;
+            overflow: hidden;
+            border: 10px solid #66b3ff;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .coins {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            transition: height 0.5s ease;
+        }
+
+        .coin {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle at 20px 20px, #ffd700, #daa520);
+            border-radius: 50%;
+            box-shadow: inset -5px -5px 5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #b8860b;
+            font-weight: bold;
+            font-size: 0.8rem;
+            animation: coinDrop 0.5s ease-out;
+        }
+
+        @keyframes coinDrop {
+            0% { transform: translateY(-300px) rotate(0deg); opacity: 0; }
+            100% { transform: translateY(0) rotate(360deg); opacity: 1; }
+        }
+
+        .stats {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #cce7ff;
+        }
+
+        .stat-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 350px; /* Slightly increased to utilize the extra width */
+            padding: 20px;
+        }
+
+        h2 {
+            color: #1e90ff;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #cce7ff;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #1e90ff;
+        }
+
+        button {
+            background: linear-gradient(135deg, #1e90ff 0%, #00bfff 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .word-list {
+            margin-top: 30px;
+        }
+
+        .word-item {
+            display: inline-block;
+            background: #e6f7ff;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            border: 1px solid #b3e0ff;
+        }
+
+        .fine-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 59, 59, 0.9);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            z-index: 100;
+            animation: finePop 1s ease-out;
+            display: none;
+        }
+
+        @keyframes finePop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #f0f8ff;
+            color: #4682b4;
+            font-size: 0.9rem;
+        }
+
+        .history {
+            margin-top: 30px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #cce7ff;
+            border-radius: 10px;
+            padding: 15px;
+            background: #f8fbff;
+        }
+
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #e6f7ff;
+            font-size: 0.9rem;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-piggy-bank"></i> Virtual Swear Jar</h1>
+            <p class="subtitle">Watch your language or pay the price!</p>
+        </header>
+        
+        <div class="content">
+            <div class="jar-section">
+                <div class="jar">
+                    <div class="coins" id="coinsContainer">
+                        <!-- Coins will be added here dynamically -->
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-item">
+                        <span>Total Fines:</span>
+                        <strong id="totalFines">$0.00</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Swear Words Used:</span>
+                        <strong id="swearCount">0</strong>
+                    </div>
+                    <div class="stat-item">
+                        <span>Fine per Word:</span>
+                        <strong>$1.00</strong>
+                    </div>
+                </div>
+                
+                <button id="resetBtn">
+                    <i class="fas fa-redo"></i> Reset Jar
+                </button>
+            </div>
+            
+            <div class="input-section">
+                <h2>Check Your Text</h2>
+                <textarea id="textInput" placeholder="Type or paste your text here..."></textarea>
+                <button id="checkBtn">
+                    <i class="fas fa-search"></i> Check for Swear Words
+                </button>
+                
+                <div class="word-list">
+                    <h3>Banned Words:</h3>
+                    <div id="bannedWordsList">
+                        <!-- Banned words will be listed here -->
+                    </div>
+                </div>
+                
+                <div class="history">
+                    <h3>Fine History:</h3>
+                    <div id="historyList">
+                        <!-- History items will be added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="fine-animation" id="fineAnimation">
+            <i class="fas fa-exclamation-triangle"></i> Fine Added: $1.00
+        </div>
+        
+        <footer>
+            <p>This is a fun demonstration. No real money is being collected!</p>
+        </footer>
+    </div>
+
+    <script>
+        // List of banned words (mild examples for demonstration)
+        const bannedWords = [
+            'darn', 'dang', 'heck', 'shoot', 'crud', 
+            'gosh', 'geez', 'fudge', 'blast', 'drat'
+        ];
+
+        // Initialize variables
+        let totalFines = 0;
+        let swearCount = 0;
+        const fineAmount = 1.00;
+        let coinLevel = 0;
+
+        // DOM elements
+        const textInput = document.getElementById('textInput');
+        const checkBtn = document.getElementById('checkBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const totalFinesElement = document.getElementById('totalFines');
+        const swearCountElement = document.getElementById('swearCount');
+        const coinsContainer = document.getElementById('coinsContainer');
+        const bannedWordsList = document.getElementById('bannedWordsList');
+        const historyList = document.getElementById('historyList');
+        const fineAnimation = document.getElementById('fineAnimation');
+
+        // Initialize the banned words list
+        bannedWords.forEach(word => {
+            const wordElement = document.createElement('div');
+            wordElement.className = 'word-item';
+            wordElement.textContent = word;
+            bannedWordsList.appendChild(wordElement);
+        });
+
+        // Function to check text for banned words
+        function checkText() {
+            const text = textInput.value.toLowerCase();
+            let foundWords = [];
+            
+            // Check for each banned word
+            bannedWords.forEach(word => {
+                const regex = new RegExp(`\\b${word}\\b`, 'gi');
+                if (regex.test(text)) {
+                    foundWords.push(word);
+                }
+            });
+            
+            // If banned words found, add fines
+            if (foundWords.length > 0) {
+                addFine(foundWords);
+            } else {
+                alert("Good job! No inappropriate words found.");
+            }
+        }
+
+        // Function to add a fine
+        function addFine(words) {
+            // Calculate fines
+            const wordCount = words.length;
+            const fine = wordCount * fineAmount;
+            
+            // Update totals
+            swearCount += wordCount;
+            totalFines += fine;
+            
+            // Update UI
+            totalFinesElement.textContent = `$${totalFines.toFixed(2)}`;
+            swearCountElement.textContent = swearCount;
+            
+            // Add coins to jar
+            addCoins(wordCount);
+            
+            // Show fine animation
+            showFineAnimation(fine);
+            
+            // Add to history
+            addToHistory(words, fine);
+            
+            // Clear input
+            textInput.value = '';
+        }
+
+        // Function to add coins to the jar
+        function addCoins(count) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const coin = document.createElement('div');
+                    coin.className = 'coin';
+                    coin.textContent = '$1';
+                    
+                    // Random position in jar
+                    const left = Math.random() * 140 + 10;
+                    const bottom = coinLevel * 5;
+                    
+                    coin.style.left = `${left}px`;
+                    coin.style.bottom = `${bottom}px`;
+                    
+                    coinsContainer.appendChild(coin);
+                    
+                    // Increase coin level
+                    coinLevel++;
+                    
+                    // Remove coin after animation
+                    setTimeout(() => {
+                        coin.style.animation = 'none';
+                    }, 500);
+                }, i * 200);
+            }
+        }
+
+        // Function to show fine animation
+        function showFineAnimation(amount) {
+            fineAnimation.textContent = `Fine Added: $${amount.toFixed(2)}`;
+            fineAnimation.style.display = 'block';
+            
+            setTimeout(() => {
+                fineAnimation.style.display = 'none';
+            }, 2000);
+        }
+
+        // Function to add entry to history
+        function addToHistory(words, fine) {
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            
+            const date = new Date().toLocaleTimeString();
+            historyItem.innerHTML = `
+                <strong>${date}</strong>: Found "${words.join(', ')}" - <span style="color: red;">$${fine.toFixed(2)}</span>
+            `;
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+        }
+
+        // Function to reset the jar
+        function resetJar() {
+            totalFines = 0;
+            swearCount = 0;
+            coinLevel = 0;
+            
+            totalFinesElement.textContent = '$0.00';
+            swearCountElement.textContent = '0';
+            
+            // Clear coins
+            coinsContainer.innerHTML = '';
+            
+            // Clear history
+            historyList.innerHTML = '';
+            
+            // Clear input
+            textInput.value = '';
+        }
+
+        // Event listeners
+        checkBtn.addEventListener('click', checkText);
+        resetBtn.addEventListener('click', resetJar);
+        
+        // Allow Enter key to check text (with Shift+Enter for new line)
+        textInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                checkText();
+            }
+        });
+
+        // Initialize
+        resetJar();
+    </script>
+</body>
+</html>
